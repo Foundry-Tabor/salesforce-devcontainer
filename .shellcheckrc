@@ -1,0 +1,4 @@
+# Every optional check, except two that only add noise: SC2250 asks for braces
+# on every $variable, and SC2312 flags every $(...) used as an argument.
+enable=all
+disable=SC2250,SC2312

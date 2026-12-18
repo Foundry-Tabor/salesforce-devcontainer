@@ -1,0 +1,21 @@
+# Prettier checks the code and metadata (scripts/check.sh salesforce).
+**/staticresources/**
+.sfdx
+.sf
+.localdevserver
+.vscode
+coverage/
+
+# The Salesforce CLI writes this one, with two spaces.
+sfdx-project.json
+
+# rumdl checks the Markdown (scripts/check.sh markdown).
+**/*.md
+
+# Generated lock files and rumdl's cache.
+mise.lock
+package-lock.json
+.rumdl_cache/
+
+# The Dev Containers CLI writes this one.
+.devcontainer/devcontainer-lock.json

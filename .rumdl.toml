@@ -1,0 +1,5 @@
+# One paragraph per line: editors wrap it, and diffs show the sentence that changed.
+[MD013]
+line-length = 0
+reflow = true
+reflow-mode = "normalize"

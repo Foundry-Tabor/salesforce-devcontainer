@@ -1,0 +1,102 @@
+{
+    // The folder name is the container's name and the key for its auth volumes
+    // (see "mounts"), so a clone in a differently named folder is a different
+    // container with its own org. Nothing here has to be edited per clone.
+    "name": "${localWorkspaceFolderBasename}",
+    "build": { "dockerfile": "Dockerfile" },
+
+    // Which org this clone talks to lives in .devcontainer/.env (gitignored):
+    // DEV_ORG_ALIAS and DEV_ORG_INSTANCE_URL. initializeCommand creates it from
+    // .env.example on first open, so a fresh clone targets the org named in the
+    // example without anyone touching a tracked file; any other org edits .env
+    // (or runs switch-org.sh) and rebuilds.
+    "initializeCommand": "test -f '${localWorkspaceFolder}/.devcontainer/.env' || cp '${localWorkspaceFolder}/.devcontainer/.env.example' '${localWorkspaceFolder}/.devcontainer/.env'",
+    "runArgs": ["--env-file", "${localWorkspaceFolder}/.devcontainer/.env"],
+
+    "features": {
+        "ghcr.io/devcontainers/features/java:1": {
+            "version": "17",
+            "installMaven": "false",
+            "installGradle": "false"
+        }
+    },
+
+    "remoteUser": "node",
+
+    // SF_WEB_OAUTH_SERVER_TIMEOUT widens the CLI's 2-minute default so an
+    // unattended login prompt doesn't expire while you're finding the window.
+    //
+    // NODE_OPTIONS is what actually makes login work, and it is not optional.
+    // `sf org login web` binds its callback server to the name "localhost".
+    // Node resolves that to ::1 before 127.0.0.1, so the server ends up on IPv6
+    // loopback only -- while VS Code's port forward delivers the callback over
+    // IPv4 127.0.0.1. The connection is refused, the CLI never sees the redirect,
+    // and the login dies with "AuthTimeoutError: The authentication session timed
+    // out" several minutes after a browser login that looked like it succeeded.
+    // Forcing IPv4 first puts the server on 127.0.0.1, where the forward lands.
+    // This has to be container-wide (not just in authorize-org.sh) so that the
+    // Salesforce extension's "SFDX: Authorize an Org" palette command gets it too.
+    "containerEnv": {
+        "SF_WEB_OAUTH_SERVER_TIMEOUT": "300000",
+        "NODE_OPTIONS": "--dns-result-order=ipv4first"
+    },
+
+    // Org authorization lives in these two directories. Named volumes keyed on
+    // the workspace folder name: clone the repo into a differently named folder
+    // for a different org and it gets its own, fully separate auth.
+    "mounts": [
+        "source=${localWorkspaceFolderBasename}-sf,target=/home/node/.sf,type=volume",
+        "source=${localWorkspaceFolderBasename}-sfdx,target=/home/node/.sfdx,type=volume"
+    ],
+
+    // `sf org login web` listens for the OAuth callback on 127.0.0.1:1717 inside
+    // the container, but the browser that completes the login runs on the Mac.
+    // Forwarding 1717 is what lets Salesforce's redirect reach the CLI; without
+    // it the command hangs after a login that appeared to succeed. Must be 1717
+    // — that's the callback registered by the default CLI connected app.
+    "forwardPorts": [1717],
+    "portsAttributes": {
+        "1717": {
+            "label": "Salesforce OAuth callback",
+            "onAutoForward": "silent"
+        }
+    },
+
+    "customizations": {
+        "vscode": {
+            "extensions": [
+                "salesforce.salesforcedx-vscode",
+                "esbenp.prettier-vscode",
+                "dbaeumer.vscode-eslint",
+                "salesforce.sfdx-code-analyzer-vscode",
+                "DotJoshJohnson.xml",
+                "streetsidesoftware.code-spell-checker",
+                "Anthropic.claude-code",
+                "redhat.vscode-xml",
+                "FinancialForce.lana"
+            ],
+            "settings": {
+                "salesforcedx-vscode-apex.java.home": "/usr/local/sdkman/candidates/java/current",
+                "editor.formatOnSave": true,
+                "editor.defaultFormatter": "esbenp.prettier-vscode",
+                // Lets the "Authorize Salesforce org" task in .vscode/tasks.json run on
+                // folder open without prompting for permission each time.
+                "task.allowAutomaticTasks": "on"
+            }
+        }
+    },
+
+    // Volumes are created root-owned; hand them to the container user, then
+    // install project dependencies.
+    "postCreateCommand": "sudo chown -R node:node /home/node/.sf /home/node/.sfdx && (npm ci || npm install) && sf --version",
+
+    // Authorization is handled by the "Authorize Salesforce org" task in
+    // .vscode/tasks.json, which also reports the target org on every open.
+    //
+    // The `code-analyzer` plugin is baked into the image (Dockerfile), but a
+    // container built before that line has no plugin and no reason to rebuild.
+    // Installing it on start when it's missing lets those containers catch up
+    // without a rebuild; when it's already there this is a no-op. Same pinned
+    // version as the Dockerfile -- bump both together.
+    "postStartCommand": "chmod +x .devcontainer/*.sh || true; sf plugins inspect code-analyzer >/dev/null 2>&1 || sf plugins install code-analyzer@5.16.0"
+}

@@ -1,0 +1,119 @@
+name: CI
+
+# The quick checks, on Linux, for every pull request and push to main, and on
+# demand from the Actions tab (workflow_dispatch), which is the way to check a
+# clone of this template before there is anything to push. Each job runs one
+# part of scripts/check.sh, so a failure here fails the same way on a Mac.
+#
+# Jobs run on GitHub's standard Linux runners. For a public repository those
+# are free and unmetered, which is why this workflow carries no owner check
+# and no fork condition. A pull request from a fork runs its own code on
+# GitHub's throwaway machine, which is what that machine is for: on a
+# pull_request event from a fork GitHub hands out a read-only token and no
+# secrets, and this workflow asks for nothing more - permissions: {} at the
+# top, contents: read on each job, persist-credentials: false on checkout -
+# so there is nothing here worth capturing.
+#
+# A repository made from this template is usually private, and GitHub bills
+# its runners by the minute there. Point runs-on at your own runner before
+# you rely on it; step 1 of the new org checklist in README.md says so.
+#
+# Actions are pinned to commits, not tags (which can be moved to point at
+# other code); the comment says which release each is. Dependabot updates
+# both.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# A new push to a pull request replaces its older run; every push to main
+# keeps its own.
+concurrency:
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions: {}
+
+jobs:
+  workflows:
+    name: workflows
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        with:
+          version: &mise 2026.11.16
+          install_args: --locked jactionlint zizmor
+      - run: scripts/check.sh workflows
+
+  shell:
+    name: shell
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        with:
+          version: *mise
+          install_args: --locked shellcheck shfmt
+      - run: scripts/check.sh shell
+
+  toml:
+    name: toml
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        with:
+          version: *mise
+          install_args: --locked taplo
+      - run: scripts/check.sh toml
+
+  markdown:
+    name: markdown
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        with:
+          version: *mise
+          install_args: --locked rumdl
+      - run: scripts/check.sh markdown
+
+  salesforce:
+    name: salesforce
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        with:
+          version: *mise
+          install_args: --locked node
+      - run: npm ci --no-audit --no-fund --ignore-scripts
+      - run: scripts/check.sh salesforce

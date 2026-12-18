@@ -1,0 +1,21 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      // Runs on folder open rather than as a devcontainer lifecycle hook: a
+      // task gets a real terminal, which is where VS Code's BROWSER bridge
+      // (the thing that opens the login page on your Mac) is available.
+      "label": "Authorize Salesforce org",
+      "type": "shell",
+      "command": "bash ${workspaceFolder}/.devcontainer/authorize-org.sh",
+      "runOptions": { "runOn": "folderOpen" },
+      "presentation": {
+        "reveal": "always",
+        "focus": false,
+        "panel": "dedicated",
+        "clear": true
+      },
+      "problemMatcher": []
+    }
+  ]
+}

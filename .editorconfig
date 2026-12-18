@@ -1,0 +1,33 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+max_line_length = 120
+
+# One paragraph per line; rumdl's line-length rule is off.
+[*.md]
+max_line_length = off
+
+[*.sh]
+indent_style = space
+indent_size = 4
+space_redirects = true
+
+[*.{yml,yaml}]
+indent_style = space
+indent_size = 2
+
+# Salesforce code: Salesforce's own style, from its sample apps (lwc-recipes,
+# dreamhouse-lwc, apex-recipes): four spaces and 80 columns, as .prettierrc
+# formats it. YAML keeps two spaces (above), like every stack's CI files.
+[*.{cls,trigger,apex,js,html,css,xml,json,cmp,page,component}]
+indent_style = space
+indent_size = 4
+max_line_length = 80
+
+# The Salesforce CLI writes this file with two spaces; Prettier leaves it alone.
+[sfdx-project.json]
+indent_size = 2

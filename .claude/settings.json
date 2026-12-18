@@ -1,0 +1,9 @@
+{
+    "permissions": {
+        "allow": [
+            "Bash(sf --version)",
+            "Bash(curl -s --max-time 8 \"http://host.docker.internal:1717/\")",
+            "Bash(curl -s -i --max-time 8 \"http://host.docker.internal:1717/OauthRedirect?probe=1\")"
+        ]
+    }
+}

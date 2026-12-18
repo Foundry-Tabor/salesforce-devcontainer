@@ -1,0 +1,28 @@
+# Updates arrive as grouped pull requests, each held for 7 days after release
+# so a bad version is usually pulled before it reaches us.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]
+
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      npm:
+        patterns: ["*"]
+    # Salesforce's LWC ESLint config (@salesforce/eslint-config-lwc) supports
+    # ESLint 9 only; a major update fails npm ci. Lift this when it supports 10.
+    ignore:
+      - dependency-name: eslint
+        update-types: ["version-update:semver-major"]
