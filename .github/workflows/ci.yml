@@ -15,8 +15,9 @@ name: CI
 # so there is nothing here worth capturing.
 #
 # A repository made from this template is usually private, and GitHub bills
-# its runners by the minute there. Point runs-on at your own runner before
-# you rely on it; step 1 of the new org checklist in README.md says so.
+# its runners by the minute there. Delete this file and rely on the pre-push
+# hook, which runs the same scripts/check.sh on your machine, or point
+# runs-on at your own runner; README.md says so.
 #
 # Actions are pinned to commits, not tags (which can be moved to point at
 # other code); the comment says which release each is. Dependabot updates
