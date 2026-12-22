@@ -106,7 +106,7 @@ Bump on purpose, note it in the workbook, and _Rebuild Container_.
 
 ## Two things that will bite you
 
-- **CI billing.** `.github/workflows/ci.yml` points at `ubuntu-latest`, which GitHub does not meter for a public repository but does bill by the minute for a private one. A repo made from this template is private, so point `runs-on` at your own runner before you rely on CI.
+- **CI billing.** `.github/workflows/ci.yml` points at `ubuntu-latest`, which GitHub does not meter for a public repository but does bill by the minute for a private one. A repo made from this template is private, so choose before you rely on CI: delete `.github/workflows/ci.yml` and let the pre-push hook run the same `scripts/check.sh` on your machine, or point `runs-on` at your own runner.
 - **Self-hosted runners and forks.** Repointing `runs-on` at a self-hosted runner changes the security picture completely: a `pull_request` event runs the workflow as the pull request defines it, not as the base branch defines it, so a fork can delete any job-level guard in the same commit that rewrites `scripts/check.sh`. Read `docs/threat-model.md` before doing it.
 
 ## How this repo works

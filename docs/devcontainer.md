@@ -28,7 +28,7 @@ Apple silicon and Intel both work with all three; the container image is multi-a
 
 **More than one engine installed?** (OrbStack and Docker Desktop can coexist.) The extension talks to whichever is the active Docker context. `docker context ls` shows it (starred); `docker context use orbstack` or `docker context use default` (Docker Desktop) switches.
 
-**Podman notes.** This container is exercised on OrbStack and Docker Desktop. Podman is supported by the Dev Containers extension but has not been run against this project, so on first open check that `node` inside the container can write to the workspace and to `~/.sf`. If it cannot, rootless Podman's user mapping is the cause; VS Code's guidance
+**Podman notes.** This container has been run on OrbStack, Docker Desktop and Podman, and behaves the same on all three. If `node` inside the container cannot write to the workspace or to `~/.sf` on your Podman setup, rootless Podman's user mapping is the cause; VS Code's guidance
 ([Dev Containers → Docker options → Podman](https://code.visualstudio.com/remote/advancedcontainers/docker-options#_podman))
 is to add `"runArgs": ["--userns=keep-id"]` to `devcontainer.json`. Do that in your clone only and **don't commit it** — Docker engines reject that flag. Under `keep-id`, `sudo` inside the container does not work, so also drop the `sudo chown …` clause from `postCreateCommand` locally; `keep-id` already makes `node` the owner of the volumes.
 

@@ -23,7 +23,7 @@
 
 This repository is public, so GitHub's standard Linux runners cost nothing to use and its own CI runs there. A private repository made from it has to choose again (decided 2026-12-18):
 
-- **GitHub Actions run on GitHub's standard Linux runners** (`runs-on: ubuntu-latest`), free and unmetered because this repository is public. On a private repository they are billed by the minute, and macOS at ten times Linux, so point `runs-on` at a self-hosted runner there instead.
+- **GitHub Actions run on GitHub's standard Linux runners** (`runs-on: ubuntu-latest`), free and unmetered because this repository is public. On a private repository they are billed by the minute, and macOS at ten times Linux, so there either delete `.github/workflows/ci.yml` and rely on the pre-push hook, or point `runs-on` at a self-hosted runner.
 - **The pre-push hook runs the same checks on your Mac** before anything reaches GitHub.
 
 ## Updating tools
